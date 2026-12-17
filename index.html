@@ -9,10 +9,8 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Contenedor donde se inyecta la cámara y la escena RA -->
   <div id="ar-container"></div>
 
-  <!-- Interfaz flotante (Pantallas 4 y 5) -->
   <div class="ui-layer">
     <!-- Botones superiores izquierdos -->
     <div class="top-controls">
@@ -20,26 +18,26 @@
       <button id="btn-info" class="icon-btn" title="Información">i</button>
     </div>
 
-    <!-- Tarjeta descriptiva con audio -->
-    <div id="info-card" class="info-card">
+    <!-- Botón de audio independiente (arriba a la derecha) -->
+    <button id="btn-audio" class="audio-btn floating-audio" title="Escuchar audio">🔊</button>
+
+    <!-- Tarjeta descriptiva (oculta por defecto, se abre con el botón i) -->
+    <div id="info-card" class="info-card hidden">
       <button id="btn-close-card" class="close-btn">✕</button>
       <div class="info-content">
-        <div>
-          <h2 id="card-title">Cargando...</h2>
-          <p id="card-desc">Apunta tu cámara a la página del libro.</p>
-        </div>
-        <button id="btn-audio" class="audio-btn" title="Escuchar audio">🔊</button>
+        <h2 id="card-title">Cargando...</h2>
+        <p id="card-desc">Apunta tu cámara a la página del libro.</p>
       </div>
     </div>
 
-    <!-- Menú desplegable de Índice (Pantalla 5) -->
+    <!-- Menú desplegable de Índice -->
     <aside id="index-drawer" class="index-drawer hidden">
       <h3>Índice</h3>
       <ul id="index-list"></ul>
     </aside>
 
     <!-- Aviso de interacción -->
-    <div id="hint-text" class="hint-text hidden">¡Toca y arrastra el modelado!</div>
+    <div id="hint-text" class="hint-text hidden">¡Arrastra para rotar o pellizca para agrandar!</div>
 
     <!-- Barra inferior de colores/texturas y botón de reinicio -->
     <div class="bottom-bar">

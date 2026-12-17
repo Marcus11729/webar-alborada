@@ -1,9 +1,12 @@
 let paginaActual = null;
+let rigActivoEl = null;
 let modeloActivoEl = null;
 let rotY = 0;
-let escalaActual = 0.4;
+let escalaActual = 0.9;
+const cacheTexturas = {};
 
 const audioEl = document.getElementById("ar-audio");
+const btnAudio = document.getElementById("btn-audio");
 const cardTitle = document.getElementById("card-title");
 const cardDesc = document.getElementById("card-desc");
 const infoCard = document.getElementById("info-card");
@@ -31,17 +34,17 @@ async function iniciarApp() {
 }
 
 function construirEscenaAR(libro) {
-  const targetsHTML = libro.paginas.map(p => `
-    <a-entity id="target-${p.targetIndex}" mindar-image-target="targetIndex: ${p.targetIndex}">
-      <a-gltf-model
-        id="modelo-${p.id}"
-        src="${p.modelo}"
-        position="0 0 0"
-        rotation="0 0 0"
-        scale="${p.escalaInicial} ${p.escalaInicial} ${p.escalaInicial}"
-      ></a-gltf-model>
-    </a-entity>
-  `).join("");
+  const targetsHTML = libro.paginas.map(p => {
+    const rotInit = p.rotacionInicial || "90 0 0";
+    const esc = p.escalaInicial || 0.9;
+    return `
+      <a-entity id="target-${p.targetIndex}" mindar-image-target="targetIndex: ${p.targetIndex}">
+        <a-entity id="rig-${p.id}" position="0 0 0" rotation="${rotInit}" scale="${esc} ${esc} ${esc}">
+          <a-gltf-model id="modelo-${p.id}" src="${p.modelo}" rotation="0 0 0"></a-gltf-model>
+        </a-entity>
+      </a-entity>
+    `;
+  }).join("");
 
   document.getElementById("ar-container").innerHTML = `
     <a-scene
@@ -60,8 +63,9 @@ function construirEscenaAR(libro) {
     const targetEl = document.getElementById(`target-${p.targetIndex}`);
     targetEl.addEventListener("targetFound", () => {
       seleccionarPaginaUI(p);
+      rigActivoEl = document.getElementById(`rig-${p.id}`);
       modeloActivoEl = document.getElementById(`modelo-${p.id}`);
-      escalaActual = p.escalaInicial;
+      escalaActual = p.escalaInicial || 0.9;
       hintText.classList.remove("hidden");
     });
     targetEl.addEventListener("targetLost", () => {
@@ -74,20 +78,22 @@ function seleccionarPaginaUI(pagina) {
   paginaActual = pagina;
   cardTitle.textContent = pagina.titulo;
   cardDesc.textContent = pagina.descripcion;
+
   audioEl.pause();
   audioEl.src = pagina.audio;
+  btnAudio.textContent = "🔊";
 
-  // Actualizar botones de colores
+  // Construir paleta de colores / texturas
   colorPalette.innerHTML = "";
-  pagina.colores.forEach(hex => {
+  const lista = pagina.variantes || [];
+  lista.forEach(v => {
     const btn = document.createElement("button");
     btn.className = "color-dot";
-    btn.style.backgroundColor = hex;
-    btn.addEventListener("click", () => cambiarColorModelo(hex));
+    btn.style.backgroundColor = v.color;
+    btn.addEventListener("click", () => aplicarVariante(v));
     colorPalette.appendChild(btn);
   });
 
-  // Marcar página activa en el índice
   document.querySelectorAll("#index-list button").forEach(b => {
     b.classList.toggle("active", b.dataset.pagId === pagina.id);
   });
@@ -104,56 +110,92 @@ function construirIndice(libro, pagInicialId) {
     btn.addEventListener("click", () => {
       seleccionarPaginaUI(p);
       indexDrawer.classList.add("hidden");
-      infoCard.classList.remove("hidden");
     });
     li.appendChild(btn);
     indexList.appendChild(li);
   });
 }
 
-function cambiarColorModelo(hexColor) {
+function aplicarVariante(variante) {
   if (!modeloActivoEl) return;
   const mesh = modeloActivoEl.getObject3D("mesh");
   if (!mesh) return;
 
-  let encontroMalla = false;
-  mesh.traverse(node => {
-    if (node.isMesh && paginaActual.mallaEditable &&
-        node.name.toLowerCase().includes(paginaActual.mallaEditable.toLowerCase())) {
-      node.material.color.set(hexColor);
-      encontroMalla = true;
+  const aplicarEnNodo = (node, texturaObj) => {
+    if (!node.material) return;
+    if (texturaObj) {
+      node.material.map = texturaObj;
+      node.material.color.set("#ffffff");
+    } else {
+      node.material.map = null;
+      node.material.color.set(variante.color);
     }
-  });
+    node.material.needsUpdate = true;
+  };
 
-  // Si el modelo aún no tiene el nombre exacto de la malla, cambia el color general para pruebas
-  if (!encontroMalla) {
+  const ejecutarCambio = (texturaObj) => {
+    let encontroMalla = false;
     mesh.traverse(node => {
-      if (node.isMesh && node.material && node.material.color) {
-        node.material.color.set(hexColor);
+      if (node.isMesh && paginaActual.mallaEditable &&
+          node.name.toLowerCase().includes(paginaActual.mallaEditable.toLowerCase())) {
+        aplicarEnNodo(node, texturaObj);
+        encontroMalla = true;
       }
     });
+    if (!encontroMalla) {
+      mesh.traverse(node => {
+        if (node.isMesh) aplicarEnNodo(node, texturaObj);
+      });
+    }
+  };
+
+  if (variante.textura) {
+    if (cacheTexturas[variante.textura]) {
+      ejecutarCambio(cacheTexturas[variante.textura]);
+    } else {
+      const loader = new THREE.TextureLoader();
+      loader.load(variante.textura, tex => {
+        tex.flipY = false; // Obligatorio para modelos .glb
+        if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
+        cacheTexturas[variante.textura] = tex;
+        ejecutarCambio(tex);
+      });
+    }
+  } else {
+    ejecutarCambio(null);
   }
 }
 
 function configurarControles() {
   document.getElementById("btn-menu").addEventListener("click", () => {
     indexDrawer.classList.toggle("hidden");
+    infoCard.classList.add("hidden");
   });
   document.getElementById("btn-info").addEventListener("click", () => {
     infoCard.classList.toggle("hidden");
+    indexDrawer.classList.add("hidden");
   });
   document.getElementById("btn-close-card").addEventListener("click", () => {
     infoCard.classList.add("hidden");
   });
-  document.getElementById("btn-audio").addEventListener("click", () => {
-    if (audioEl.paused) { audioEl.play(); } else { audioEl.pause(); }
+  btnAudio.addEventListener("click", () => {
+    if (audioEl.paused) {
+      audioEl.play();
+      btnAudio.textContent = "⏸️";
+    } else {
+      audioEl.pause();
+      btnAudio.textContent = "🔊";
+    }
+  });
+  audioEl.addEventListener("ended", () => {
+    btnAudio.textContent = "🔊";
   });
   document.getElementById("btn-reset").addEventListener("click", () => {
-    if (!modeloActivoEl || !paginaActual) return;
+    if (!rigActivoEl || !modeloActivoEl || !paginaActual) return;
     rotY = 0;
-    escalaActual = paginaActual.escalaInicial;
-    modeloActivoEl.setAttribute("rotation", `0 0 0`);
-    modeloActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
+    escalaActual = paginaActual.escalaInicial || 0.9;
+    modeloActivoEl.setAttribute("rotation", "0 0 0");
+    rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
   });
 }
 
@@ -174,7 +216,10 @@ function configurarGestosTactiles() {
   });
 
   document.addEventListener("touchmove", e => {
-    if (!modeloActivoEl || e.target.closest(".ui-layer")) return;
+    if (!rigActivoEl || !modeloActivoEl || e.target.closest(".ui-layer")) return;
+    const escMin = paginaActual?.escalaMin || 0.2;
+    const escMax = paginaActual?.escalaMax || 5.0;
+
     if (e.touches.length === 1) {
       const deltaX = e.touches[0].clientX - startX;
       startX = e.touches[0].clientX;
@@ -187,8 +232,8 @@ function configurarGestosTactiles() {
       );
       const factor = distActual / distInicial;
       distInicial = distActual;
-      escalaActual = Math.min(Math.max(escalaActual * factor, 0.1), 2.0);
-      modeloActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
+      escalaActual = Math.min(Math.max(escalaActual * factor, escMin), escMax);
+      rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
     }
   });
 }
