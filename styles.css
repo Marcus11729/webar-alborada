@@ -1,0 +1,75 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+#ar-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.ui-layer { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+.ui-layer button, .ui-layer aside, .info-card, .color-palette { pointer-events: auto; }
+
+.top-controls {
+  position: absolute; top: 16px; left: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.icon-btn {
+  width: 42px; height: 42px; border-radius: 50%; border: none;
+  background: rgba(255, 255, 255, 0.9); color: #222; font-size: 18px; font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25); cursor: pointer;
+}
+
+.info-card {
+  position: absolute; top: 16px; left: 68px; right: 16px;
+  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+  border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+
+.close-btn {
+  position: absolute; top: 8px; right: 10px; border: none; background: transparent;
+  font-size: 15px; color: #555; cursor: pointer;
+}
+
+.info-content { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.info-content h2 { font-size: 18px; color: #111; margin-bottom: 4px; }
+.info-content p { font-size: 13px; color: #333; line-height: 1.3; }
+
+.audio-btn {
+  min-width: 46px; height: 46px; border-radius: 50%; border: none;
+  background: #2f7cf6; color: #fff; font-size: 20px; cursor: pointer;
+}
+
+.index-drawer {
+  position: absolute; top: 16px; left: 68px; width: 170px; max-height: 70vh; overflow-y: auto;
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+  border-radius: 14px; padding: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+.index-drawer h3 { text-align: center; font-size: 16px; margin-bottom: 10px; color: #222; }
+.index-drawer ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.index-drawer li button {
+  width: 100%; padding: 8px; border: none; border-radius: 8px;
+  background: #8a94a6; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.index-drawer li button.active { background: #2f7cf6; }
+
+.hint-text {
+  position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.55); color: #fff; padding: 6px 14px;
+  border-radius: 20px; font-size: 13px; white-space: nowrap;
+}
+
+.bottom-bar {
+  position: absolute; bottom: 20px; left: 16px; right: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+
+.color-palette {
+  display: flex; gap: 12px; padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+  border-radius: 30px; box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+
+.color-dot {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.25); cursor: pointer;
+}
+
+.hidden { display: none !important; }

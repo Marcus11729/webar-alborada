@@ -1,0 +1,21 @@
+{
+  "robotic-plus-1": {
+    "titulo": "RoboTic Plus 1",
+    "targetsFile": "libros/robotic-plus-1/manzana-pg-51.mind",
+    "paginas": [
+      {
+        "id": "51",
+        "etiqueta": "Pag-51",
+        "targetIndex": 0,
+        "titulo": "Manzana",
+        "descripcion": "Explora el modelado 3D. ¡Toca la bocina para escuchar el audio descriptivo!",
+        "modelo": "libros/robotic-plus-1/modelos/manzana-pg-51.glb",
+        "audio": "libros/robotic-plus-1/audios/manzana-pg-51.mp3",
+        "escalaInicial": 0.4,
+        "mallaEditable": "manzana",
+        "colores": ["#E63946", "#58C472", "#F4D35E", "#F4A261", "#9B5DE5"]
+      }
+    ]
+  }
+}
+

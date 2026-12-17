@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Visor RA - Ediciones Alborada</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Contenedor donde se inyecta la cámara y la escena RA -->
+  <div id="ar-container"></div>
+
+  <!-- Interfaz flotante (Pantallas 4 y 5) -->
+  <div class="ui-layer">
+    <!-- Botones superiores izquierdos -->
+    <div class="top-controls">
+      <button id="btn-menu" class="icon-btn" title="Índice">☰</button>
+      <button id="btn-info" class="icon-btn" title="Información">i</button>
+    </div>
+
+    <!-- Tarjeta descriptiva con audio -->
+    <div id="info-card" class="info-card">
+      <button id="btn-close-card" class="close-btn">✕</button>
+      <div class="info-content">
+        <div>
+          <h2 id="card-title">Cargando...</h2>
+          <p id="card-desc">Apunta tu cámara a la página del libro.</p>
+        </div>
+        <button id="btn-audio" class="audio-btn" title="Escuchar audio">🔊</button>
+      </div>
+    </div>
+
+    <!-- Menú desplegable de Índice (Pantalla 5) -->
+    <aside id="index-drawer" class="index-drawer hidden">
+      <h3>Índice</h3>
+      <ul id="index-list"></ul>
+    </aside>
+
+    <!-- Aviso de interacción -->
+    <div id="hint-text" class="hint-text hidden">¡Toca y arrastra el modelado!</div>
+
+    <!-- Barra inferior de colores/texturas y botón de reinicio -->
+    <div class="bottom-bar">
+      <div id="color-palette" class="color-palette"></div>
+      <button id="btn-reset" class="icon-btn reset-btn" title="Reiniciar vista">↺</button>
+    </div>
+  </div>
+
+  <audio id="ar-audio" preload="auto"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
