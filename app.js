@@ -59,6 +59,7 @@ async function iniciarApp() {
   mostrarEstadoEscaneo();
   configurarControles();
   configurarGestosTactiles();
+  configurarMouse();
   } catch (e) {
     console.error("Error al iniciar la app RA:", e);
     mostrarError("No se pudo cargar el contenido (" + (e && e.message ? e.message : e) + "). Revisa tu conexión y vuelve a intentar.");
@@ -366,6 +367,42 @@ function configurarGestosTactiles() {
       aplicarRotacion();
     }
   }, { passive: false });
+}
+
+function configurarMouse() {
+  let arrastrando = false, startX = 0, startY = 0;
+  const aplicarRotacion = () => {
+    if (modeloActivoEl) modeloActivoEl.setAttribute("rotation", `${rotX} ${rotY} 0`);
+  };
+  document.addEventListener("mousedown", e => {
+    if (e.target.closest(".ui-layer")) return;
+    arrastrando = true;
+    startX = e.clientX; startY = e.clientY;
+  });
+  document.addEventListener("mousemove", e => {
+    if (!arrastrando || !rigActivoEl || !modeloActivoEl) return;
+    rotY += (e.clientX - startX) * 0.6;
+    rotX = Math.max(-60, Math.min(60, rotX + (e.clientY - startY) * 0.4));
+    startX = e.clientX; startY = e.clientY;
+    aplicarRotacion();
+  });
+  document.addEventListener("mouseup", () => { arrastrando = false; });
+  document.addEventListener("wheel", e => {
+    if (!rigActivoEl || !modeloActivoEl || e.target.closest(".ui-layer")) return;
+    e.preventDefault();
+    const escMin = paginaActual?.escalaMin || 0.2;
+    const escMax = paginaActual?.escalaMax || 5.0;
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    escalaActual = Math.min(Math.max(escalaActual * factor, escMin), escMax);
+    rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
+  }, { passive: false });
+  document.addEventListener("dblclick", e => {
+    if (e.target.closest(".ui-layer") || !rigActivoEl || !modeloActivoEl || !paginaActual) return;
+    rotX = 0; rotY = 0;
+    escalaActual = paginaActual.escalaInicial || 0.9;
+    aplicarRotacion();
+    rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
+  });
 }
 
 iniciarApp();
