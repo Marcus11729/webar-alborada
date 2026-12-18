@@ -96,27 +96,27 @@ function construirEscenaAR(libro) {
   `;
 
   const sceneEl = document.querySelector("a-scene");
-  sceneEl.addEventListener("arReady", () => {
+  sceneEl?.addEventListener("arReady", () => {
     loadingText.textContent = "Apunta tu cámara a la página del libro marcada para RA.";
     setTimeout(() => loadingOverlay.classList.add("hidden"), 1200);
   });
-  sceneEl.addEventListener("arError", () => {
+  sceneEl?.addEventListener("arError", () => {
     mostrarError("No se pudo usar la cámara. Revisa el permiso de cámara del navegador y vuelve a intentar.");
   });
 
   libro.paginas.forEach(p => {
     const modeloEl = document.getElementById(`modelo-${p.id}`);
     mostrarCargando("Cargando modelo 3D…");
-    modeloEl.addEventListener("model-loaded", () => {
+    modeloEl?.addEventListener("model-loaded", () => {
       ocultarCargando();
       precargarTexturas(p);
     });
-    modeloEl.addEventListener("model-error", () => {
+    modeloEl?.addEventListener("model-error", () => {
       ocultarCargando();
       mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
     });
     const targetEl = document.getElementById(`target-${p.targetIndex}`);
-    targetEl.addEventListener("targetFound", () => {
+    targetEl?.addEventListener("targetFound", () => {
       seleccionarPaginaUI(p);
       rigActivoEl = document.getElementById(`rig-${p.id}`);
       modeloActivoEl = document.getElementById(`modelo-${p.id}`);
@@ -126,7 +126,7 @@ function construirEscenaAR(libro) {
       colorPalette.classList.remove("hidden");
       focusBanner.classList.add("hidden");
     });
-    targetEl.addEventListener("targetLost", () => {
+    targetEl?.addEventListener("targetLost", () => {
       hintText.classList.add("hidden");
       colorPalette.classList.add("hidden");
       audioEl.pause();
@@ -168,22 +168,22 @@ function seleccionarPaginaUI(pagina) {
 function construirIndice(libro, pagInicialId) {
   indexList.innerHTML = "";
   const sceneEl = document.querySelector("a-scene");
-  sceneEl.addEventListener("arReady", () => {
+  sceneEl?.addEventListener("arReady", () => {
     loadingText.textContent = "Apunta tu cámara a la página del libro marcada para RA.";
     setTimeout(() => loadingOverlay.classList.add("hidden"), 1200);
   });
-  sceneEl.addEventListener("arError", () => {
+  sceneEl?.addEventListener("arError", () => {
     mostrarError("No se pudo usar la cámara. Revisa el permiso de cámara del navegador y vuelve a intentar.");
   });
 
   libro.paginas.forEach(p => {
     const modeloEl = document.getElementById(`modelo-${p.id}`);
     mostrarCargando("Cargando modelo 3D…");
-    modeloEl.addEventListener("model-loaded", () => {
+    modeloEl?.addEventListener("model-loaded", () => {
       ocultarCargando();
       precargarTexturas(p);
     });
-    modeloEl.addEventListener("model-error", () => {
+    modeloEl?.addEventListener("model-error", () => {
       ocultarCargando();
       mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
     });
