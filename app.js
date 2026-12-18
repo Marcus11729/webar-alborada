@@ -39,12 +39,13 @@ function mostrarError(msg) {
   errorText.textContent = msg;
   errorOverlay.classList.remove("hidden");
 }
-document.getElementById("btn-retry").addEventListener("click", () => location.reload());
+const btnRetry = document.getElementById("btn-retry");
+if (btnRetry) btnRetry.addEventListener("click", () => location.reload());
 
 async function iniciarApp() {
   try {
   const params = new URLSearchParams(window.location.search);
-  const res = await fetch("catalogo.json");
+  const res = await fetch("catalogo.json", { cache: "no-store" });
   if (!res.ok) throw new Error("catalogo");
   const catalogo = await res.json();
 
@@ -60,7 +61,8 @@ async function iniciarApp() {
   configurarControles();
   configurarGestosTactiles();
   } catch (e) {
-    mostrarError("No se pudo cargar el contenido. Revisa tu conexión y vuelve a intentar.");
+    console.error("Error al iniciar la app RA:", e);
+    mostrarError("No se pudo cargar el contenido (" + (e && e.message ? e.message : e) + "). Revisa tu conexión y vuelve a intentar.");
   }
 }
 
