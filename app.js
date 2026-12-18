@@ -15,6 +15,7 @@ const indexDrawer = document.getElementById("index-drawer");
 const indexList = document.getElementById("index-list");
 const colorPalette = document.getElementById("color-palette");
 const hintText = document.getElementById("hint-text");
+const focusBanner = document.getElementById("focus-banner");
 
 const loadingOverlay = document.getElementById("loading-overlay");
 const loadingText = document.getElementById("loading-text");
@@ -103,6 +104,7 @@ function construirEscenaAR(libro) {
       rotX = 0; rotY = 0;
       hintText.classList.remove("hidden");
       colorPalette.classList.remove("hidden");
+      focusBanner.classList.add("hidden");
     });
     targetEl.addEventListener("targetLost", () => {
       hintText.classList.add("hidden");
@@ -165,8 +167,12 @@ function construirIndice(libro, pagInicialId) {
     btn.dataset.pagId = p.id;
     if (p.id === pagInicialId) btn.classList.add("active");
     btn.addEventListener("click", () => {
-      seleccionarPaginaUI(p);
       indexDrawer.classList.add("hidden");
+      focusBanner.textContent = "Apunta tu cámara a la página " + p.id + " del libro";
+      focusBanner.classList.remove("hidden");
+      document.querySelectorAll("#index-list button").forEach(b => {
+        b.classList.toggle("active", b.dataset.pagId === p.id);
+      });
     });
     li.appendChild(btn);
     indexList.appendChild(li);

@@ -91,3 +91,5 @@ html, body, #ar-container, .ui-layer { touch-action: none; }
 .close-btn { width: 44px; height: 44px; top: 2px; right: 2px; }
 .index-drawer li button { min-height: 44px; }
 button:focus-visible { outline: 3px solid #2f7cf6; outline-offset: 2px; }
+
+.focus-banner { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); background: rgba(47,124,246,0.95); color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.3); pointer-events: none; }
