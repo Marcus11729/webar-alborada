@@ -11,19 +11,28 @@
 <body>
   <div id="ar-container"></div>
 
+  <div id="loading-overlay" class="overlay" role="status" aria-live="polite">
+    <div class="overlay-box"><p id="loading-text">Cargando experiencia RA…</p>
+    <p class="overlay-sub">Apunta tu cámara a la página del libro marcada para RA.</p></div>
+  </div>
+  <div id="error-overlay" class="overlay hidden" role="alert">
+    <div class="overlay-box"><p id="error-text">Algo salió mal.</p>
+    <button id="btn-retry" class="retry-btn" aria-label="Volver a intentar">Volver a intentar</button></div>
+  </div>
+
   <div class="ui-layer">
     <!-- Botones superiores izquierdos -->
     <div class="top-controls">
-      <button id="btn-menu" class="icon-btn" title="Índice">☰</button>
-      <button id="btn-info" class="icon-btn" title="Información">i</button>
+      <button id="btn-menu" class="icon-btn" title="Índice" aria-label="Abrir índice de páginas">☰</button>
+      <button id="btn-info" class="icon-btn" title="Información" aria-label="Ver información de la página">i</button>
     </div>
 
     <!-- Botón de audio independiente (arriba a la derecha) -->
-    <button id="btn-audio" class="audio-btn floating-audio" title="Escuchar audio">🔊</button>
+    <button id="btn-audio" class="audio-btn floating-audio" title="Escuchar audio" aria-label="Escuchar audio de la página">🔊</button>
 
     <!-- Tarjeta descriptiva (oculta por defecto, se abre con el botón i) -->
     <div id="info-card" class="info-card hidden">
-      <button id="btn-close-card" class="close-btn">✕</button>
+      <button id="btn-close-card" class="close-btn" aria-label="Cerrar información">✕</button>
       <div class="info-content">
         <h2 id="card-title">Cargando...</h2>
         <p id="card-desc">Apunta tu cámara a la página del libro.</p>
@@ -37,16 +46,16 @@
     </aside>
 
     <!-- Aviso de interacción -->
-    <div id="hint-text" class="hint-text hidden">¡Arrastra para rotar o pellizca para agrandar!</div>
+    <div id="hint-text" class="hint-text hidden" role="status">Arrastra para girar · pellizca para agrandar · doble toque para reiniciar</div>
 
     <!-- Barra inferior de colores/texturas y botón de reinicio -->
     <div class="bottom-bar">
       <div id="color-palette" class="color-palette"></div>
-      <button id="btn-reset" class="icon-btn reset-btn" title="Reiniciar vista">↺</button>
+      <button id="btn-reset" class="icon-btn reset-btn" title="Reiniciar vista" aria-label="Reiniciar vista del modelo">↺</button>
     </div>
   </div>
 
-  <audio id="ar-audio" preload="auto"></audio>
+  <audio id="ar-audio" preload="none"></audio>
   <script src="app.js"></script>
 </body>
 </html>

@@ -12,16 +12,31 @@
         "modelo": "libros/robotic-plus-1/modelos/manzana-pg-51.glb",
         "audio": "libros/robotic-plus-1/audios/manzana-pg-51.mp3",
         "rotacionInicial": "90 0 0",
-        "escalaInicial": 0.9,
+        "escalaInicial": 0.6,
         "escalaMin": 0.2,
         "escalaMax": 5.0,
         "mallaEditable": "manzana",
         "variantes": [
-          { "color": "#E63946", "textura": "libros/robotic-plus-1/texturas/texturaRoja1.png" },
-          { "color": "#58C472", "textura": "libros/robotic-plus-1/texturas/texturaVerde1.png" },
-          { "color": "#F4D35E", "textura": "libros/robotic-plus-1/texturas/texturaAmarilla1.png" },
-          { "color": "#F4A261", "textura": "" },
-          { "color": "#9B5DE5", "textura": "" }
+          {
+            "color": "#E63946",
+            "textura": "libros/robotic-plus-1/texturas/texturaRoja1.png"
+          },
+          {
+            "color": "#58C472",
+            "textura": "libros/robotic-plus-1/texturas/texturaVerde1.png"
+          },
+          {
+            "color": "#F4D35E",
+            "textura": "libros/robotic-plus-1/texturas/texturaAmarilla1.png"
+          },
+          {
+            "color": "#F4A261",
+            "textura": ""
+          },
+          {
+            "color": "#9B5DE5",
+            "textura": ""
+          }
         ]
       }
     ]

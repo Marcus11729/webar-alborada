@@ -2,6 +2,7 @@ let paginaActual = null;
 let rigActivoEl = null;
 let modeloActivoEl = null;
 let rotY = 0;
+let rotX = 0;
 let escalaActual = 0.9;
 const cacheTexturas = {};
 
@@ -15,9 +16,23 @@ const indexList = document.getElementById("index-list");
 const colorPalette = document.getElementById("color-palette");
 const hintText = document.getElementById("hint-text");
 
+const loadingOverlay = document.getElementById("loading-overlay");
+const loadingText = document.getElementById("loading-text");
+const errorOverlay = document.getElementById("error-overlay");
+const errorText = document.getElementById("error-text");
+
+function mostrarError(msg) {
+  loadingOverlay.classList.add("hidden");
+  errorText.textContent = msg;
+  errorOverlay.classList.remove("hidden");
+}
+document.getElementById("btn-retry").addEventListener("click", () => location.reload());
+
 async function iniciarApp() {
+  try {
   const params = new URLSearchParams(window.location.search);
   const res = await fetch("catalogo.json");
+  if (!res.ok) throw new Error("catalogo");
   const catalogo = await res.json();
 
   const libroId = params.get("libro") || Object.keys(catalogo)[0];
@@ -31,6 +46,9 @@ async function iniciarApp() {
   seleccionarPaginaUI(pagInicial);
   configurarControles();
   configurarGestosTactiles();
+  } catch (e) {
+    mostrarError("No se pudo cargar el contenido. Revisa tu conexión y vuelve a intentar.");
+  }
 }
 
 function construirEscenaAR(libro) {
@@ -55,21 +73,44 @@ function construirEscenaAR(libro) {
       device-orientation-permission-ui="enabled: false"
     >
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <a-light type="ambient" color="#ffffff" intensity="1.1"></a-light>
+      <a-light type="directional" color="#ffffff" intensity="1.4" position="1 2 1"></a-light>
+      <a-light type="directional" color="#ffffff" intensity="0.5" position="-1 1 -1"></a-light>
       ${targetsHTML}
     </a-scene>
   `;
 
+  const sceneEl = document.querySelector("a-scene");
+  sceneEl.addEventListener("arReady", () => {
+    loadingText.textContent = "Apunta tu cámara a la página del libro marcada para RA.";
+    setTimeout(() => loadingOverlay.classList.add("hidden"), 1200);
+  });
+  sceneEl.addEventListener("arError", () => {
+    mostrarError("No se pudo usar la cámara. Revisa el permiso de cámara del navegador y vuelve a intentar.");
+  });
+
   libro.paginas.forEach(p => {
+    const modeloEl = document.getElementById(`modelo-${p.id}`);
+    modeloEl.addEventListener("model-error", () => {
+      mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
+    });
     const targetEl = document.getElementById(`target-${p.targetIndex}`);
     targetEl.addEventListener("targetFound", () => {
       seleccionarPaginaUI(p);
       rigActivoEl = document.getElementById(`rig-${p.id}`);
       modeloActivoEl = document.getElementById(`modelo-${p.id}`);
       escalaActual = p.escalaInicial || 0.9;
+      rotX = 0; rotY = 0;
       hintText.classList.remove("hidden");
+      colorPalette.classList.remove("hidden");
     });
     targetEl.addEventListener("targetLost", () => {
       hintText.classList.add("hidden");
+      colorPalette.classList.add("hidden");
+      audioEl.pause();
+      btnAudio.textContent = "🔊";
+      rigActivoEl = null;
+      modeloActivoEl = null;
     });
   });
 }
@@ -80,16 +121,19 @@ function seleccionarPaginaUI(pagina) {
   cardDesc.textContent = pagina.descripcion;
 
   audioEl.pause();
-  audioEl.src = pagina.audio;
+  audioEl.removeAttribute("src");
+  audioEl.load();
   btnAudio.textContent = "🔊";
 
-  // Construir paleta de colores / texturas
+  // Construir paleta de colores / texturas (oculta hasta detectar la página)
   colorPalette.innerHTML = "";
+  if (!modeloActivoEl) colorPalette.classList.add("hidden");
   const lista = pagina.variantes || [];
   lista.forEach(v => {
     const btn = document.createElement("button");
     btn.className = "color-dot";
     btn.style.backgroundColor = v.color;
+    btn.setAttribute("aria-label", "Cambiar color del modelo a " + v.color);
     btn.addEventListener("click", () => aplicarVariante(v));
     colorPalette.appendChild(btn);
   });
@@ -101,7 +145,20 @@ function seleccionarPaginaUI(pagina) {
 
 function construirIndice(libro, pagInicialId) {
   indexList.innerHTML = "";
+  const sceneEl = document.querySelector("a-scene");
+  sceneEl.addEventListener("arReady", () => {
+    loadingText.textContent = "Apunta tu cámara a la página del libro marcada para RA.";
+    setTimeout(() => loadingOverlay.classList.add("hidden"), 1200);
+  });
+  sceneEl.addEventListener("arError", () => {
+    mostrarError("No se pudo usar la cámara. Revisa el permiso de cámara del navegador y vuelve a intentar.");
+  });
+
   libro.paginas.forEach(p => {
+    const modeloEl = document.getElementById(`modelo-${p.id}`);
+    modeloEl.addEventListener("model-error", () => {
+      mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
+    });
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.textContent = p.etiqueta;
@@ -179,8 +236,10 @@ function configurarControles() {
     infoCard.classList.add("hidden");
   });
   btnAudio.addEventListener("click", () => {
+    if (!paginaActual) return;
     if (audioEl.paused) {
-      audioEl.play();
+      if (!audioEl.src) audioEl.src = paginaActual.audio;
+      audioEl.play().catch(() => mostrarError("No se pudo reproducir el audio de esta página."));
       btnAudio.textContent = "⏸️";
     } else {
       audioEl.pause();
@@ -192,7 +251,7 @@ function configurarControles() {
   });
   document.getElementById("btn-reset").addEventListener("click", () => {
     if (!rigActivoEl || !modeloActivoEl || !paginaActual) return;
-    rotY = 0;
+    rotY = 0; rotX = 0;
     escalaActual = paginaActual.escalaInicial || 0.9;
     modeloActivoEl.setAttribute("rotation", "0 0 0");
     rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
@@ -200,31 +259,49 @@ function configurarControles() {
 }
 
 function configurarGestosTactiles() {
-  let startX = 0;
-  let distInicial = 0;
+  let startX = 0, startY = 0, distInicial = 0, anguloInicial = 0, ultimoToque = 0;
+
+  const angulo = (t1, t2) => Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI;
+  const aplicarRotacion = () => {
+    if (modeloActivoEl) modeloActivoEl.setAttribute("rotation", `${rotX} ${rotY} 0`);
+  };
 
   document.addEventListener("touchstart", e => {
     if (e.target.closest(".ui-layer")) return;
     if (e.touches.length === 1) {
       startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      const ahora = Date.now();
+      if (ahora - ultimoToque < 300 && rigActivoEl && modeloActivoEl && paginaActual) {
+        rotX = 0; rotY = 0;
+        escalaActual = paginaActual.escalaInicial || 0.9;
+        aplicarRotacion();
+        rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
+      }
+      ultimoToque = ahora;
     } else if (e.touches.length === 2) {
       distInicial = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
+      anguloInicial = angulo(e.touches[0], e.touches[1]);
     }
-  });
+  }, { passive: false });
 
   document.addEventListener("touchmove", e => {
     if (!rigActivoEl || !modeloActivoEl || e.target.closest(".ui-layer")) return;
+    e.preventDefault();
     const escMin = paginaActual?.escalaMin || 0.2;
     const escMax = paginaActual?.escalaMax || 5.0;
 
     if (e.touches.length === 1) {
       const deltaX = e.touches[0].clientX - startX;
+      const deltaY = e.touches[0].clientY - startY;
       startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
       rotY += deltaX * 0.6;
-      modeloActivoEl.setAttribute("rotation", `0 ${rotY} 0`);
+      rotX = Math.max(-60, Math.min(60, rotX + deltaY * 0.4));
+      aplicarRotacion();
     } else if (e.touches.length === 2 && distInicial > 0) {
       const distActual = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
@@ -234,8 +311,12 @@ function configurarGestosTactiles() {
       distInicial = distActual;
       escalaActual = Math.min(Math.max(escalaActual * factor, escMin), escMax);
       rigActivoEl.setAttribute("scale", `${escalaActual} ${escalaActual} ${escalaActual}`);
+      const anguloActual = angulo(e.touches[0], e.touches[1]);
+      rotY += (anguloActual - anguloInicial);
+      anguloInicial = anguloActual;
+      aplicarRotacion();
     }
-  });
+  }, { passive: false });
 }
 
 iniciarApp();

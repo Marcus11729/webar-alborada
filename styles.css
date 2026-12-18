@@ -77,3 +77,17 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
 }
 
 .hidden { display: none !important; }
+
+/* --- Correcciones 18-dic-2026 --- */
+html, body, #ar-container, .ui-layer { touch-action: none; }
+.a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
+.overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); padding: 24px; }
+.overlay-box { background: rgba(255,255,255,0.96); border-radius: 16px; padding: 20px; max-width: 340px; text-align: center; color: #222; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+.overlay-box p { font-size: 15px; font-weight: 600; }
+.overlay-sub { font-size: 13px !important; font-weight: 400 !important; color: #444; margin-top: 8px; }
+.retry-btn { margin-top: 14px; padding: 12px 20px; min-height: 48px; border: none; border-radius: 10px; background: #2f7cf6; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.color-dot { width: 44px; height: 44px; }
+.icon-btn { width: 48px; height: 48px; }
+.close-btn { width: 44px; height: 44px; top: 2px; right: 2px; }
+.index-drawer li button { min-height: 44px; }
+button:focus-visible { outline: 3px solid #2f7cf6; outline-offset: 2px; }
