@@ -58,6 +58,10 @@ async function iniciarApp() {
 
   mostrarEstadoEscaneo();
   configurarControles();
+  const esTactil = window.matchMedia("(pointer: coarse)").matches;
+  hintText.textContent = esTactil
+    ? "Arrastra para girar · pellizca para agrandar · doble toque para reiniciar"
+    : "Arrastra para girar · scroll para agrandar · doble clic para reiniciar";
   configurarGestosTactiles();
   configurarMouse();
   } catch (e) {
