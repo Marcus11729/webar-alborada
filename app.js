@@ -16,6 +16,18 @@ const indexList = document.getElementById("index-list");
 const colorPalette = document.getElementById("color-palette");
 const hintText = document.getElementById("hint-text");
 const focusBanner = document.getElementById("focus-banner");
+const busyIndicator = document.getElementById("busy-indicator");
+const busyText = document.getElementById("busy-text");
+let tareasPendientes = 0;
+function mostrarCargando(texto) {
+  tareasPendientes++;
+  busyText.textContent = texto;
+  busyIndicator.classList.remove("hidden");
+}
+function ocultarCargando() {
+  tareasPendientes = Math.max(0, tareasPendientes - 1);
+  if (tareasPendientes === 0) busyIndicator.classList.add("hidden");
+}
 
 const loadingOverlay = document.getElementById("loading-overlay");
 const loadingText = document.getElementById("loading-text");
@@ -92,7 +104,13 @@ function construirEscenaAR(libro) {
 
   libro.paginas.forEach(p => {
     const modeloEl = document.getElementById(`modelo-${p.id}`);
+    mostrarCargando("Cargando modelo 3D…");
+    modeloEl.addEventListener("model-loaded", () => {
+      ocultarCargando();
+      precargarTexturas(p);
+    });
     modeloEl.addEventListener("model-error", () => {
+      ocultarCargando();
       mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
     });
     const targetEl = document.getElementById(`target-${p.targetIndex}`);
@@ -158,7 +176,13 @@ function construirIndice(libro, pagInicialId) {
 
   libro.paginas.forEach(p => {
     const modeloEl = document.getElementById(`modelo-${p.id}`);
+    mostrarCargando("Cargando modelo 3D…");
+    modeloEl.addEventListener("model-loaded", () => {
+      ocultarCargando();
+      precargarTexturas(p);
+    });
     modeloEl.addEventListener("model-error", () => {
+      ocultarCargando();
       mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
     });
     const li = document.createElement("li");
@@ -176,6 +200,17 @@ function construirIndice(libro, pagInicialId) {
     });
     li.appendChild(btn);
     indexList.appendChild(li);
+  });
+}
+
+function precargarTexturas(pagina) {
+  (pagina.variantes || []).forEach(v => {
+    if (!v.textura || cacheTexturas[v.textura]) return;
+    new THREE.TextureLoader().load(v.textura, tex => {
+      tex.flipY = false;
+      if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
+      cacheTexturas[v.textura] = tex;
+    });
   });
 }
 
@@ -216,12 +251,20 @@ function aplicarVariante(variante) {
     if (cacheTexturas[variante.textura]) {
       ejecutarCambio(cacheTexturas[variante.textura]);
     } else {
+      mostrarCargando("Aplicando textura…");
+      colorPalette.classList.add("busy");
       const loader = new THREE.TextureLoader();
       loader.load(variante.textura, tex => {
         tex.flipY = false; // Obligatorio para modelos .glb
         if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace;
         cacheTexturas[variante.textura] = tex;
         ejecutarCambio(tex);
+        colorPalette.classList.remove("busy");
+        ocultarCargando();
+      }, undefined, () => {
+        colorPalette.classList.remove("busy");
+        ocultarCargando();
+        mostrarError("No se pudo cargar la textura. Revisa tu conexión y vuelve a intentar.");
       });
     }
   } else {
