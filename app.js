@@ -56,8 +56,7 @@ async function iniciarApp() {
   construirIndice(libro, pagId);
   construirEscenaAR(libro);
 
-  const pagInicial = libro.paginas.find(p => p.id === pagId) || libro.paginas[0];
-  seleccionarPaginaUI(pagInicial);
+  mostrarEstadoEscaneo();
   configurarControles();
   configurarGestosTactiles();
   } catch (e) {
@@ -133,8 +132,21 @@ function construirEscenaAR(libro) {
       btnAudio.textContent = "🔊";
       rigActivoEl = null;
       modeloActivoEl = null;
+      mostrarEstadoEscaneo();
     });
   });
+}
+
+function mostrarEstadoEscaneo() {
+  paginaActual = null;
+  cardTitle.textContent = "Escanea una página";
+  cardDesc.textContent = "Apunta tu cámara a una página del libro marcada para RA para ver su descripción.";
+  audioEl.pause();
+  audioEl.removeAttribute("src");
+  audioEl.load();
+  btnAudio.textContent = "🔊";
+  colorPalette.innerHTML = "";
+  colorPalette.classList.add("hidden");
 }
 
 function seleccionarPaginaUI(pagina) {
@@ -268,7 +280,12 @@ function configurarControles() {
     infoCard.classList.add("hidden");
   });
   btnAudio.addEventListener("click", () => {
-    if (!paginaActual) return;
+    if (!paginaActual) {
+      focusBanner.textContent = "Escanea una página para reproducir el audio";
+      focusBanner.classList.remove("hidden");
+      setTimeout(() => focusBanner.classList.add("hidden"), 2500);
+      return;
+    }
     if (audioEl.paused) {
       if (!audioEl.src) audioEl.src = paginaActual.audio;
       audioEl.play().catch(() => mostrarError("No se pudo reproducir el audio de esta página."));
