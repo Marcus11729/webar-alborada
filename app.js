@@ -167,26 +167,7 @@ function seleccionarPaginaUI(pagina) {
 
 function construirIndice(libro, pagInicialId) {
   indexList.innerHTML = "";
-  const sceneEl = document.querySelector("a-scene");
-  sceneEl?.addEventListener("arReady", () => {
-    loadingText.textContent = "Apunta tu cámara a la página del libro marcada para RA.";
-    setTimeout(() => loadingOverlay.classList.add("hidden"), 1200);
-  });
-  sceneEl?.addEventListener("arError", () => {
-    mostrarError("No se pudo usar la cámara. Revisa el permiso de cámara del navegador y vuelve a intentar.");
-  });
-
   libro.paginas.forEach(p => {
-    const modeloEl = document.getElementById(`modelo-${p.id}`);
-    mostrarCargando("Cargando modelo 3D…");
-    modeloEl?.addEventListener("model-loaded", () => {
-      ocultarCargando();
-      precargarTexturas(p);
-    });
-    modeloEl?.addEventListener("model-error", () => {
-      ocultarCargando();
-      mostrarError("No se pudo cargar el modelo 3D de esta página. Revisa tu conexión y vuelve a intentar.");
-    });
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.textContent = p.etiqueta;
